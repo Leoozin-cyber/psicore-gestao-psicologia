@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PsiCore — Gestão em Psicologia</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <!-- TELA DE LOGIN -->
+  <main id="login-view" class="login-wrapper">
+    <section class="login-card">
+      <div class="brand-header">
+        <div class="brand-logo">Ψ</div>
+        <div>
+          <h1>PsiCore</h1>
+          <p>Gestão de Profissionais de Psicologia e Pacientes</p>
+        </div>
+      </div>
+
+      <form id="login-form" class="form-stack">
+        <div class="field">
+          <label for="login-email">E-mail</label>
+          <input id="login-email" type="email" placeholder="seu.email@psicore.demo" required />
+        </div>
+
+        <div class="field">
+          <label for="login-password">Senha</label>
+          <input id="login-password" type="password" placeholder="Digite sua senha" required />
+        </div>
+
+        <p id="login-error" class="error-box hidden"></p>
+
+        <button type="submit" class="btn btn-primary btn-full">Entrar no Sistema</button>
+      </form>
+
+      <div class="demo-box">
+        <p class="demo-title">Acessos rápidos de demonstração:</p>
+        <div class="demo-grid">
+          <button type="button" class="btn-chip" data-demo-email="admin@psicore.demo" data-demo-pass="Admin@123">
+            Admin (Helena)
+          </button>
+          <button type="button" class="btn-chip" data-demo-email="clara.mendes@psicore.demo" data-demo-pass="Psico@123">
+            Psicóloga (Dra. Clara)
+          </button>
+          <button type="button" class="btn-chip" data-demo-email="rafael.costa@psicore.demo" data-demo-pass="Psico@123">
+            Psicólogo (Dr. Rafael)
+          </button>
+          <button type="button" class="btn-chip" data-demo-email="juliana.alves@psicore.demo" data-demo-pass="Atend@123">
+            Atendente (Juliana)
+          </button>
+          <button type="button" class="btn-chip btn-chip-warn" data-demo-email="marcos.bloqueado@psicore.demo" data-demo-pass="Psico@123">
+            Teste Bloqueado
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- APLICAÇÃO AUTENTICADA -->
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-logo small">Ψ</span>
+        <div>
+          <strong>PsiCore</strong>
+          <small>Sistema Multiárea</small>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <button class="nav-item active" data-section="dashboard">Painel</button>
+        <button class="nav-item" data-section="users" data-roles="ADMIN">Usuários</button>
+        <button class="nav-item" data-section="psychologists">Psicólogos</button>
+        <button class="nav-item" data-section="patients">Clientes / Pacientes</button>
+        <button class="nav-item" data-section="appointments">Agenda Multiárea</button>
+        <button class="nav-item" data-section="audit" data-roles="ADMIN">Auditoria</button>
+        <button class="nav-item" data-section="profile">Meu Perfil</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-summary">
+          <strong id="sidebar-user-name">—</strong>
+          <span id="sidebar-user-role" class="badge">—</span>
+        </div>
+        <button id="btn-logout" class="btn btn-outline btn-full">Sair</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <h2 id="page-title">Painel Geral</h2>
+        <span id="topbar-email" class="muted"></span>
+      </header>
+
+      <div class="content">
+        <!-- DASHBOARD -->
+        <section id="section-dashboard" class="page-section">
+          <div id="kpi-grid" class="kpi-grid"></div>
+          <div class="card info-card">
+            <h3>Resumo do Escopo de Acesso</h3>
+            <p id="dashboard-scope-msg" class="muted"></p>
+          </div>
+        </section>
+
+        <!-- USUÁRIOS (ADMIN) -->
+        <section id="section-users" class="page-section hidden">
+          <div class="toolbar">
+            <div class="filters">
+              <input id="filter-users-search" type="search" placeholder="Buscar por nome ou e-mail..." />
+              <select id="filter-users-status">
+                <option value="">Todas as situações</option>
+                <option value="ATIVO">ATIVO</option>
+                <option value="INATIVO">INATIVO</option>
+                <option value="BLOQUEADO">BLOQUEADO</option>
+              </select>
+            </div>
+            <button id="btn-new-user" class="btn btn-primary">+ Novo Usuário</button>
+          </div>
+          <div class="card table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nome</th>
+                  <th>E-mail</th>
+                  <th>Perfil</th>
+                  <th>Situação</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="users-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- PSICÓLOGOS -->
+        <section id="section-psychologists" class="page-section hidden">
+          <div class="toolbar">
+            <p class="muted">Profissionais cadastrados e suas respectivas áreas de atuação.</p>
+            <button id="btn-new-psychologist" class="btn btn-primary" data-roles="ADMIN">+ Novo Psicólogo</button>
+          </div>
+          <div class="card table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>CRP</th>
+                  <th>Área de Atuação</th>
+                  <th>Telefone</th>
+                  <th>Situação</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="psychologists-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- CLIENTES / PACIENTES -->
+        <section id="section-patients" class="page-section hidden">
+          <div class="toolbar">
+            <div class="filters">
+              <input id="filter-patients-search" type="search" placeholder="Buscar por nome, telefone ou e-mail..." />
+              <select id="filter-patients-status">
+                <option value="">Todas as situações</option>
+                <option value="ATIVO">ATIVO</option>
+                <option value="INATIVO">INATIVO</option>
+              </select>
+            </div>
+            <button id="btn-new-patient" class="btn btn-primary">+ Novo Cliente/Paciente</button>
+          </div>
+          <div class="card table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Telefone</th>
+                  <th>Área de Demanda</th>
+                  <th>Psicólogo Vinculado</th>
+                  <th>Situação</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="patients-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- AGENDA MULTIÁREA -->
+        <section id="section-appointments" class="page-section hidden">
+          <div class="toolbar">
+            <div class="filters">
+              <select id="filter-appointments-status">
+                <option value="">Todos os status</option>
+                <option value="PENDENTE">PENDENTE</option>
+                <option value="CONFIRMADO">CONFIRMADO</option>
+                <option value="REALIZADO">REALIZADO</option>
+                <option value="CANCELADO">CANCELADO</option>
+              </select>
+            </div>
+            <button id="btn-new-appointment" class="btn btn-primary">+ Novo Agendamento</button>
+          </div>
+          <div class="card table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data / Hora</th>
+                  <th>Cliente / Paciente</th>
+                  <th>Psicólogo</th>
+                  <th>Área</th>
+                  <th>Modalidade</th>
+                  <th>Status</th>
+                  <th>Confirmação</th>
+                </tr>
+              </thead>
+              <tbody id="appointments-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- AUDITORIA (ADMIN) -->
+        <section id="section-audit" class="page-section hidden">
+          <div class="toolbar">
+            <p class="muted">Registro imutável de ações críticas no sistema (somente leitura).</p>
+            <button id="btn-refresh-audit" class="btn btn-outline">Atualizar Logs</button>
+          </div>
+          <div class="card table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data / Hora</th>
+                  <th>Usuário</th>
+                  <th>Ação</th>
+                  <th>Entidade</th>
+                  <th>Detalhes</th>
+                </tr>
+              </thead>
+              <tbody id="audit-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- MEU PERFIL -->
+        <section id="section-profile" class="page-section hidden">
+          <div class="card profile-card">
+            <h3>Meus Dados</h3>
+            <p class="muted">Atualize seu nome, senha e (para psicólogos) seus dados profissionais.</p>
+            <form id="profile-form" class="form-stack">
+              <div class="form-row">
+                <div class="field">
+                  <label for="profile-name">Nome completo</label>
+                  <input id="profile-name" type="text" required />
+                </div>
+                <div class="field">
+                  <label for="profile-email">E-mail (somente leitura)</label>
+                  <input id="profile-email" type="email" disabled />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="profile-password">Nova senha (opcional — mínimo 6 caracteres)</label>
+                <input id="profile-password" type="password" placeholder="Deixe em branco para manter a atual" />
+              </div>
+
+              <div id="profile-psych-fields" class="hidden form-stack">
+                <hr />
+                <div class="form-row">
+                  <div class="field">
+                    <label for="profile-phone">Telefone profissional</label>
+                    <input id="profile-phone" type="text" />
+                  </div>
+                  <div class="field">
+                    <label for="profile-area">Área de atuação</label>
+                    <input id="profile-area" type="text" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="profile-bio">Biografia / Abordagem</label>
+                  <textarea id="profile-bio" rows="3"></textarea>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL REUTILIZÁVEL -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="modal-title">Formulário</h3>
+        <button id="modal-close" class="btn-icon" aria-label="Fechar">&times;</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+</body>
+</html>
